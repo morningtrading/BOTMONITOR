@@ -1,0 +1,166 @@
+project:
+  name: BOTMONITOR
+  prefix: BOTMONITOR
+  debug: true
+
+server:
+  host: 127.0.0.1
+  port_primary: 8088
+  port_fallback: 18088
+
+poll:
+  interval_sec: 30
+  ssh_connect_timeout_sec: 5
+  ssh_command_timeout_sec: 10
+  http_timeout_sec: 3
+
+machines:
+  machine_001:
+    id: hermes
+    host: hermes.tail93f574.ts.net
+    transport: local
+    enabled: true
+  machine_002:
+    id: permanent
+    host: permanent.tail93f574.ts.net
+    transport: ssh
+    enabled: true
+  machine_003:
+    id: residence
+    host: residence.tail93f574.ts.net
+    transport: ssh
+    enabled: true
+  machine_004:
+    id: trantor
+    host: trantor.tail93f574.ts.net
+    transport: ssh
+    enabled: true
+
+bots:
+  bot_001:
+    id: bazzoo
+    machine_id: residence
+    bot_type: ui
+    static:
+      title: BAZZOO MEXC
+      badge: LIVE
+      description: null
+      command_hint: menulive.sh
+      links:
+        - http://residence.tail93f574.ts.net:8501
+    probe:
+      mode: ssh_port
+      port: 8501
+  bot_002:
+    id: hyperattack_ui
+    machine_id: permanent
+    bot_type: ui
+    static:
+      title: HYPERATTACK HL DASH
+      badge: PAPER
+      description: Copying top wallets on Hyperliquid xE58
+      command_hint: run_paper_bot_v3
+      links:
+        - http://permanent.tail93f574.ts.net:8501
+    probe:
+      mode: ssh_port
+      port: 8501
+      http_url: http://permanent:8501/
+      http_fallback: true
+  bot_003:
+    id: hyperattack_bot
+    machine_id: permanent
+    bot_type: bot
+    static:
+      title: HYPERATTACK BOT
+      badge: PAPER
+      description: Engine process
+      command_hint: run_paper_bot_v3
+      links: []
+    probe:
+      mode: ssh_grep
+      grep: run_paper_bot_v3
+  bot_004:
+    id: walletfunding
+    machine_id: permanent
+    bot_type: ui
+    static:
+      title: WALLETFUNDING DASH
+      badge: LIVE
+      description: Scraper
+      command_hint: walletfunding
+      links:
+        - http://permanent.tail93f574.ts.net:8502
+    probe:
+      mode: ssh_port
+      port: 8502
+      http_url: http://permanent:8502/
+      http_fallback: true
+  bot_005:
+    id: bnb
+    machine_id: hermes
+    bot_type: ui
+    static:
+      title: BNB HL DASH
+      badge: LIVE
+      description: "wallet: 0xa81C...8538"
+      command_hint: startbnb | menubnb.sh
+      links:
+        - http://hermes.tail93f574.ts.net:8533
+    probe:
+      mode: local_port
+      port: 8533
+  bot_006:
+    id: polymarketbtc_ui
+    machine_id: hermes
+    bot_type: ui
+    static:
+      title: POLYMARKETBTC POLY DASH
+      badge: UNDER_DEV
+      description: FROM X GIF ON AUTOMATED HEDGE BOT
+      command_hint: menu.sh
+      links:
+        - http://hermes.tail93f574.ts.net:8515
+    probe:
+      mode: local_port
+      port: 8515
+  bot_007:
+    id: polymarketbtc_bot
+    machine_id: hermes
+    bot_type: bot
+    static:
+      title: POLYMARKETBTC BOT
+      badge: UNDER_DEV
+      description: strategy worker
+      command_hint: main.py run
+      links: []
+    probe:
+      mode: local_grep
+      grep: main.py run
+  bot_008:
+    id: hlboost
+    machine_id: trantor
+    bot_type: ui
+    static:
+      title: HLBOOST POLY
+      badge: STOPPED
+      description: Copying wallets on Hyperliquid — not profitable
+      command_hint: hlmenu.sh
+      links: []
+    probe:
+      mode: ssh_port
+      port: 8501
+  bot_009:
+    id: heatmap
+    machine_id: residence
+    bot_type: ui
+    static:
+      title: HEATMAPBOT
+      badge: EXPERIMENT
+      description: Auto-discovered placeholder
+      command_hint: configure in YAML if active
+      links:
+        - http://residence.tail93f574.ts.net:8502
+    probe:
+      mode: ssh_port
+      port: 8502

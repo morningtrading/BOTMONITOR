@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOTMONITOR ACTIVE DASHBOARD</title>
+  <style>
+    :root {
+      --bg: #08131c;
+      --panel: #102536;
+      --card: #163149;
+      --text: #e6f1ff;
+      --muted: #8ca7c2;
+      --ok: #1fbf75;
+      --down: #ea4f5a;
+      --warn: #f3b33d;
+      --border: #25506e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        linear-gradient(rgba(8, 19, 28, 0.80), rgba(8, 19, 28, 0.88)),
+        url('/assets/BOTMONITOR_heatmap_bg.png') center center / cover no-repeat fixed,
+        radial-gradient(circle at 10% 10%, #11304a, var(--bg) 55%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .top { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
+    h1 { margin: 0 0 8px 0; font-size: 24px; }
+    .meta { color: var(--muted); font-family: monospace; font-size: 13px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; margin-top: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .card.running { background: #0f2f1f; border-color: #1f7a4f; }
+    .head { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .title { font-size: 15px; font-weight: 700; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); }
+    .desc { color: var(--muted); font-size: 12px; margin-top: 8px; min-height: 30px; }
+    .row { margin-top: 8px; font-family: monospace; font-size: 12px; }
+    .state.ok { color: var(--ok); }
+    .state.down { color: var(--down); }
+    .cmd { color: var(--warn); }
+    a { color: #7dc8ff; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <h1>BOTMONITOR ACTIVE DASHBOARD</h1>
+    <div class="meta">source: /home/titus/BOTMONITOR/templates/index.template.html</div>
+    <div id="meta" class="meta">loading status...</div>
+  </div>
+  <div id="grid" class="grid"></div>
+
+  <script>
+    const API_URL = '/api/status';
+    const CARDS = [{"id": "bazzoo", "machine_id": "residence", "bot_type": "ui", "title": "BAZZOO MEXC", "badge": "LIVE", "description": null, "command_hint": "menulive.sh", "links": ["http://residence.tail93f574.ts.net:8501"]}, {"id": "hyperattack_ui", "machine_id": "permanent", "bot_type": "ui", "title": "HYPERATTACK HL DASH", "badge": "PAPER", "description": "Copying top wallets on Hyperliquid xE58", "command_hint": "run_paper_bot_v3", "links": ["http://permanent.tail93f574.ts.net:8501"]}, {"id": "hyperattack_bot", "machine_id": "permanent", "bot_type": "bot", "title": "HYPERATTACK BOT", "badge": "PAPER", "description": "Engine process", "command_hint": "run_paper_bot_v3", "links": []}, {"id": "walletfunding", "machine_id": "permanent", "bot_type": "ui", "title": "WALLETFUNDING DASH", "badge": "LIVE", "description": "Scraper", "command_hint": "walletfunding", "links": ["http://permanent.tail93f574.ts.net:8502"]}, {"id": "bnb", "machine_id": "hermes", "bot_type": "ui", "title": "BNB HL DASH", "badge": "LIVE", "description": "wallet: 0xa81C...8538", "command_hint": "startbnb | menubnb.sh", "links": ["http://hermes.tail93f574.ts.net:8533"]}, {"id": "polymarketbtc_ui", "machine_id": "hermes", "bot_type": "ui", "title": "POLYMARKETBTC POLY DASH", "badge": "UNDER_DEV", "description": "FROM X GIF ON AUTOMATED HEDGE BOT", "command_hint": "menu.sh", "links": ["http://hermes.tail93f574.ts.net:8515"]}, {"id": "polymarketbtc_bot", "machine_id": "hermes", "bot_type": "bot", "title": "POLYMARKETBTC BOT", "badge": "UNDER_DEV", "description": "strategy worker", "command_hint": "main.py run", "links": []}, {"id": "hlboost", "machine_id": "trantor", "bot_type": "ui", "title": "HLBOOST POLY", "badge": "STOPPED", "description": "Copying wallets on Hyperliquid \u2014 not profitable", "command_hint": "hlmenu.sh", "links": []}, {"id": "heatmap", "machine_id": "residence", "bot_type": "ui", "title": "HEATMAPBOT", "badge": "EXPERIMENT", "description": "Auto-discovered placeholder", "command_hint": "configure in YAML if active", "links": ["http://residence.tail93f574.ts.net:8502"]}];
+
+    function renderCards(status) {
+      const grid = document.getElementById('grid');
+      grid.innerHTML = '';
+      CARDS.forEach(c => {
+        const s = status[c.id] || {};
+        const running = !!s.running;
+        const stateClass = running ? 'ok' : 'down';
+        const stateText = running ? `RUNNING${s.pid ? ` PID ${s.pid}` : ''}` : (s.error_code || 'STOPPED');
+        let links = (c.links || []).map(l => `<a href="${l}" target="_blank">${l}</a>`).join('<br/>');
+        if (!links && c.bot_type === 'bot') links = 'BOT PID';
+        if (!links) links = '-';
+        grid.innerHTML += `
+          <div class="card ${running ? 'running' : ''}">
+            <div class="head"><div class="title">${c.title}</div><div class="badge">${c.badge || 'INFO'}</div></div>
+            <div class="desc">${c.description || ''}</div>
+            <div class="row">machine: ${c.machine_id}</div>
+            <div class="row state ${stateClass}">state: ${stateText}</div>
+            <div class="row">links:<br/>${links}</div>
+            <div class="row cmd">cmd: ${c.command_hint || '-'}</div>
+          </div>
+        `;
+      });
+      const u = status._updated ? new Date(status._updated * 1000).toLocaleTimeString() : 'n/a';
+      document.getElementById('meta').textContent = `last update: ${u}`;
+    }
+
+    function poll() {
+      fetch(API_URL)
+        .then(r => r.json())
+        .then(data => renderCards(data))
+        .catch(() => { document.getElementById('meta').textContent = 'status API unreachable'; });
+    }
+
+    poll();
+    setInterval(poll, 30000);
+  </script>
+</body>
+</html>
